@@ -1,0 +1,490 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1a1a1f;
+    --surface: #23232a;
+    --surface2: #2c2c35;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #f0f0ef;
+    --muted: #8a8a96;
+    --accent: #c9a96e;
+    --accent2: #e8c98a;
+    --danger: #e07070;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  #app { max-width: 680px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .wordmark {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wordmark::before {
+    content: '';
+    width: 20px; height: 2px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  /* ── HOME VIEW ── */
+  .home-header {
+    margin-bottom: 2rem;
+  }
+  .home-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 2rem;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+  .home-sub {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  .new-project-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+  .new-project-row input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 0 16px;
+    height: 44px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .new-project-row input::placeholder { color: var(--muted); }
+  .new-project-row input:focus { border-color: var(--accent); }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 18px;
+    height: 44px;
+    letter-spacing: 0.02em;
+  }
+  .btn-accent {
+    background: var(--accent);
+    color: #1a1410;
+  }
+  .btn-accent:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-accent:active { transform: translateY(0); }
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border2);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+  .btn-danger { background: transparent; color: var(--danger); border: none; padding: 0; width: 30px; height: 30px; border-radius: 8px; justify-content: center; }
+  .btn-danger:hover { background: rgba(224,112,112,0.12); }
+
+  .projects-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.18s;
+    gap: 12px;
+  }
+  .project-card:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+    transform: translateX(4px);
+  }
+  .project-card-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+  .project-icon {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    background: rgba(201,169,110,0.12);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .project-icon i { font-size: 16px; color: var(--accent); }
+  .project-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .project-count {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .project-arrow { color: var(--muted); font-size: 16px; flex-shrink: 0; transition: color 0.15s; }
+  .project-card:hover .project-arrow { color: var(--accent); }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .empty-state i { font-size: 32px; display: block; margin-bottom: 12px; opacity: 0.4; }
+
+  /* ── EDITOR VIEW ── */
+  .editor-back {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 13px;
+    cursor: pointer; margin-bottom: 2rem;
+    width: fit-content;
+    transition: color 0.15s;
+    background: none; border: none; font-family: 'DM Sans', sans-serif;
+  }
+  .editor-back:hover { color: var(--text); }
+  .editor-back i { font-size: 15px; }
+
+  .editor-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 1.75rem; gap: 12px;
+  }
+  .editor-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.8rem;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .add-item-row {
+    display: flex; gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+  .add-item-row input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 0 16px;
+    height: 44px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .add-item-row input::placeholder { color: var(--muted); }
+  .add-item-row input:focus { border-color: var(--accent); }
+
+  .items-container { display: flex; flex-direction: column; gap: 8px; }
+
+  .list-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px 0 10px;
+    height: 52px;
+    cursor: grab;
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s;
+    user-select: none;
+  }
+  .list-item:hover { border-color: var(--border2); background: var(--surface2); }
+  .list-item.dragging {
+    opacity: 0.4;
+    border-style: dashed;
+  }
+  .list-item.drag-over {
+    border-color: var(--accent);
+    background: rgba(201,169,110,0.07);
+    box-shadow: 0 0 0 1px var(--accent) inset;
+  }
+
+  .drag-handle { color: rgba(255,255,255,0.2); font-size: 16px; flex-shrink: 0; cursor: grab; transition: color 0.15s; }
+  .list-item:hover .drag-handle { color: var(--muted); }
+
+  .rank-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 20px;
+    flex-shrink: 0;
+    letter-spacing: 0.05em;
+  }
+
+  .item-text {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .items-empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--muted);
+    font-size: 14px;
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius);
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .fade-in { animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div id="app">
+  <div class="wordmark"><i class="ti ti-list-check" aria-hidden="true"></i> Ranker</div>
+
+  <!-- HOME VIEW -->
+  <div id="home-view" class="view active">
+    <div class="home-header">
+      <div class="home-title">Your Lists</div>
+      <div class="home-sub">Create, manage and rank anything.</div>
+    </div>
+
+    <div class="new-project-row">
+      <input id="new-project-input" type="text" placeholder="New list name..." />
+      <button class="btn btn-accent" onclick="createProject()">
+        <i class="ti ti-plus" aria-hidden="true"></i> Create
+      </button>
+    </div>
+
+    <div class="projects-list" id="projects-list">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+
+  <!-- EDITOR VIEW -->
+  <div id="editor-view" class="view">
+    <button class="editor-back" onclick="goHome()">
+      <i class="ti ti-arrow-left" aria-hidden="true"></i> All lists
+    </button>
+
+    <div class="editor-header">
+      <div class="editor-title" id="editor-title"></div>
+    </div>
+
+    <div class="add-item-row">
+      <input id="new-item-input" type="text" placeholder="Add an item..." />
+      <button class="btn btn-accent" onclick="addItem()">
+        <i class="ti ti-plus" aria-hidden="true"></i> Add
+      </button>
+    </div>
+
+    <div class="items-container" id="items-container">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+  let state = { projects: [], currentProject: null };
+
+  function load() {
+    const raw = localStorage.getItem('ranker_data');
+    if (raw) {
+      try { state = JSON.parse(raw); } catch(e) { state = { projects: [], currentProject: null }; }
+    }
+  }
+
+  function save() {
+    localStorage.setItem('ranker_data', JSON.stringify(state));
+  }
+
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const el = document.getElementById(name + '-view');
+    el.classList.add('active');
+    el.classList.remove('fade-in');
+    void el.offsetWidth;
+    el.classList.add('fade-in');
+  }
+
+  function renderHome() {
+    const list = document.getElementById('projects-list');
+    if (!state.projects.length) {
+      list.innerHTML = '<div class="empty-state"><i class="ti ti-folder-open" aria-hidden="true"></i>No lists yet. Create your first one above.</div>';
+      return;
+    }
+    list.innerHTML = state.projects.map((p, i) => `
+      <div class="project-card" onclick="openProject(${i})">
+        <div class="project-card-left">
+          <div class="project-icon"><i class="ti ti-list" aria-hidden="true"></i></div>
+          <div>
+            <div class="project-name">${escHtml(p.name)}</div>
+            <div class="project-count">${p.items.length} item${p.items.length !== 1 ? 's' : ''}</div>
+          </div>
+        </div>
+        <i class="ti ti-chevron-right project-arrow" aria-hidden="true"></i>
+        <button class="btn btn-danger" onclick="deleteProject(event, ${i})" title="Delete list" aria-label="Delete ${escHtml(p.name)}">
+          <i class="ti ti-trash" aria-hidden="true"></i>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  function renderEditor() {
+    const p = state.projects[state.currentProject];
+    document.getElementById('editor-title').textContent = p.name;
+    const c = document.getElementById('items-container');
+    if (!p.items.length) {
+      c.innerHTML = '<div class="items-empty">No items yet. Add one above.</div>';
+      return;
+    }
+    c.innerHTML = p.items.map((item, i) => `
+      <div class="list-item"
+        draggable="true"
+        data-index="${i}"
+        ondragstart="onDragStart(event, ${i})"
+        ondragover="onDragOver(event)"
+        ondrop="onDrop(event, ${i})"
+        ondragend="onDragEnd(event)"
+        ondragleave="onDragLeave(event)">
+        <i class="ti ti-grip-vertical drag-handle" aria-hidden="true"></i>
+        <span class="rank-badge">#${i + 1}</span>
+        <span class="item-text">${escHtml(item)}</span>
+        <button class="btn btn-danger" onclick="removeItem(${i})" aria-label="Remove item">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  function createProject() {
+    const input = document.getElementById('new-project-input');
+    const name = input.value.trim();
+    if (!name) return;
+    state.projects.unshift({ name, items: [] });
+    save();
+    input.value = '';
+    renderHome();
+  }
+
+  function deleteProject(e, i) {
+    e.stopPropagation();
+    state.projects.splice(i, 1);
+    save();
+    renderHome();
+  }
+
+  function openProject(i) {
+    state.currentProject = i;
+    showView('editor');
+    renderEditor();
+    document.getElementById('new-item-input').focus();
+  }
+
+  function goHome() {
+    state.currentProject = null;
+    showView('home');
+    renderHome();
+  }
+
+  function addItem() {
+    const input = document.getElementById('new-item-input');
+    const val = input.value.trim();
+    if (!val) return;
+    state.projects[state.currentProject].items.push(val);
+    save();
+    input.value = '';
+    renderEditor();
+  }
+
+  function removeItem(i) {
+    state.projects[state.currentProject].items.splice(i, 1);
+    save();
+    renderEditor();
+  }
+
+  let dragSrc = null;
+
+  function onDragStart(e, i) {
+    dragSrc = i;
+    e.dataTransfer.effectAllowed = 'move';
+    setTimeout(() => e.target.classList.add('dragging'), 0);
+  }
+
+  function onDragOver(e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    e.currentTarget.classList.add('drag-over');
+  }
+
+  function onDragLeave(e) {
+    e.currentTarget.classList.remove('drag-over');
+  }
+
+  function onDrop(e, targetIndex) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+    if (dragSrc === null || dragSrc === targetIndex) return;
+    const items = state.projects[state.currentProject].items;
+    const moved = items.splice(dragSrc, 1)[0];
+    items.splice(targetIndex, 0, moved);
+    dragSrc = null;
+    save();
+    renderEditor();
+  }
+
+  function onDragEnd(e) {
+    e.target.classList.remove('dragging');
+    document.querySelectorAll('.list-item').forEach(el => el.classList.remove('drag-over'));
+    dragSrc = null;
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  document.getElementById('new-project-input').addEventListener('keydown', e => { if (e.key === 'Enter') createProject(); });
+  document.getElementById('new-item-input').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+
+  load();
+  renderHome();
+</script>
